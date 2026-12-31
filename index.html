@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2027</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ text-align:center;
+ background:radial-gradient(circle at top,#263b72,#090d24 75%);
+}
+
+.container {
+ min-height:100vh;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:22px;
+ position:relative;
+ z-index:1;
+}
+
+h1 {
+ font-size:clamp(36px,8vw,60px);
+ color:#ffd76a;
+ text-shadow:0 0 20px #ff9d00;
+}
+
+.subtitle {color:#dce5ff;font-size:18px;}
+
+.card {
+ width:min(100%,470px);
+ background:rgba(255,255,255,.11);
+ border:1px solid rgba(255,255,255,.3);
+ border-radius:22px;
+ padding:25px 20px;
+ margin-top:22px;
+ box-shadow:0 12px 40px rgba(0,0,0,.3);
+}
+
+input {
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ font-size:17px;
+ margin:15px 0;
+}
+
+button {
+ border:0;
+ border-radius:10px;
+ padding:13px 17px;
+ background:linear-gradient(90deg,#ffb52e,#ffdc78);
+ color:#18203d;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:5px;
+}
+
+button:hover {transform:scale(1.03);}
+
+.language {
+ background:#ffffff;
+ color:#17213a;
+}
+
+.language.active {
+ background:#ffcf51;
+ outline:2px solid white;
+}
+
+#result {display:none;}
+
+#result h2 {
+ color:#ffdc78;
+ font-size:29px;
+}
+
+.message {
+ font-size:18px;
+ line-height:1.8;
+}
+
+.signature {
+ border-top:1px solid rgba(255,255,255,.3);
+ padding-top:15px;
+ margin-top:20px;
+ font-size:18px;
+ font-weight:bold;
+ color:#ffdc78;
+}
+
+footer {
+ margin-top:25px;
+ color:#b9c6e8;
+ font-size:13px;
+}
+
+#fireworks {
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ width:100%;
+ height:100%;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+
+ <div style="font-size:48px">🎆 🎇 ✨</div>
+
+ <h1>Happy New Year 2027!</h1>
+
+ <p class="subtitle" id="subtitle">
+ A new year. A new beginning. A new hope.
+ </p>
+
+ <div style="margin-top:15px">
+  <button class="language active" id="englishBtn"
+   onclick="setLanguage('en')">English</button>
+
+  <button class="language" id="odiaBtn"
+   onclick="setLanguage('or')">ଓଡ଼ିଆ</button>
+ </div>
+
+ <div class="card" id="entry">
+
+  <h2 id="entryTitle">🎉 A Special Greeting For You</h2>
+
+  <p id="entryText">Please enter your name below</p>
+
+  <input id="visitorName" type="text"
+   placeholder="Enter your name" maxlength="40">
+
+  <button onclick="showWish()" id="openButton">
+   Open My Greeting ✨
+  </button>
+
+ </div>
+
+ <div class="card" id="result">
+
+  <div style="font-size:45px">🎊 🎆 🎊</div>
+
+  <h2 id="welcome"></h2>
+
+  <p class="message" id="message"></p>
+
+  <h2 id="happyText"></h2>
+
+  <p id="warmText"></p>
+
+  <div class="signature">
+   <div id="bestText"></div>
+   <div style="margin-top:8px">
+    RATNAKARA BEHERA
+   </div>
+  </div>
+
+  <div style="margin-top:20px">
+   <button onclick="shareWish()" id="shareButton">
+    Share Greeting
+   </button>
+
+   <button onclick="anotherGreeting()" id="anotherButton">
+    Another Greeting
+   </button>
+  </div>
+
+ </div>
+
+ <footer>Made with ❤️ to spread happiness</footer>
+
+</div>
+
+<script>
+
+let language = "en";
+let savedName = "";
+
+const translations = {
+
+ en: {
+  subtitle:"A new year. A new beginning. A new hope.",
+  entryTitle:"🎉 A Special Greeting For You",
+  entryText:"Please enter your name below",
+  placeholder:"Enter your name",
+  open:"Open My Greeting ✨",
+  dear:"Dear ",
+  message:"May 2027 bring you and your family happiness, good health, success and peace.<br><br>May every dream find its wings and every day bring a new reason to smile.<br><br>Wishing you a wonderful year ahead!",
+  happy:"🌟 Happy New Year 2027! 🌟",
+  warm:"With warm wishes ❤️",
+  best:"With best wishes,",
+  share:"Share Greeting",
+  another:"Another Greeting",
+  alert:"Please enter your name first!"
+ },
+
+ or: {
+  subtitle:"ନୂତନ ବର୍ଷ, ନୂତନ ଆଶା ଓ ନୂତନ ସମ୍ଭାବନା।",
+  entryTitle:"🎉 ଆପଣଙ୍କ ପାଇଁ ବିଶେଷ ଶୁଭେଚ୍ଛା",
+  entryText:"ଦୟାକରି ନିଜ ନାମ ଲେଖନ୍ତୁ",
+  placeholder:"ଆପଣଙ୍କ ନାମ ଲେଖନ୍ତୁ",
+  open:"ଶୁଭେଚ୍ଛା ଦେଖନ୍ତୁ ✨",
+  dear:"ପ୍ରିୟ ",
+  message:"ନୂତନ ବର୍ଷ ୨୦୨୭ ଆପଣଙ୍କ ଓ ଆପଣଙ୍କ ପରିବାର ପାଇଁ ସୁଖ, ଶାନ୍ତି, ସମୃଦ୍ଧି ଓ ଉତ୍ତମ ସ୍ୱାସ୍ଥ୍ୟ ଆଣିଦେଉ।<br><br>ଆପଣଙ୍କର ପ୍ରତ୍ୟେକ ସ୍ୱପ୍ନ ସାକାର ହେଉ ଏବଂ ପ୍ରତ୍ୟେକ ଦିନ ଆପଣଙ୍କ ଜୀବନରେ ନୂତନ ଖୁସି ଆଣିଦେଉ।<br><br>ଆପଣଙ୍କୁ ଏକ ସୁନ୍ଦର ଓ ମଙ୍ଗଳମୟ ନୂତନ ବର୍ଷର ଅନେକ ଶୁଭେଚ୍ଛା!",
+  happy:"🌟 ନବବର୍ଷ ୨୦୨୭ ର ହାର୍ଦ୍ଦିକ ଶୁଭେଚ୍ଛା! 🌟",
+  warm:"ସ୍ନେହ ଓ ଶୁଭକାମନା ସହ ❤️",
+  best:"ଶୁଭେଚ୍ଛା ସହ,",
+  share:"ଶୁଭେଚ୍ଛା ପଠାନ୍ତୁ",
+  another:"ଅନ୍ୟ ଶୁଭେଚ୍ଛା",
+  alert:"ଦୟାକରି ପ୍ରଥମେ ନିଜ ନାମ ଲେଖନ୍ତୁ!"
+ }
+
+};
+
+function setLanguage(lang) {
+
+ language = lang;
+ const t = translations[lang];
+
+ document.documentElement.lang = lang === "or" ? "or" : "en";
+
+ document.getElementById("subtitle").textContent=t.subtitle;
+ document.getElementById("entryTitle").textContent=t.entryTitle;
+ document.getElementById("entryText").textContent=t.entryText;
+ document.getElementById("visitorName").placeholder=t.placeholder;
+ document.getElementById("openButton").textContent=t.open;
+ document.getElementById("shareButton").textContent=t.share;
+ document.getElementById("anotherButton").textContent=t.another;
+
+ document.getElementById("englishBtn").classList.toggle("active",lang==="en");
+ document.getElementById("odiaBtn").classList.toggle("active",lang==="or");
+
+ if(savedName) {
+  updateGreeting();
+ }
+
+}
+
+function showWish() {
+
+ const name=document.getElementById("visitorName").value.trim();
+
+ if(!name) {
+  alert(translations[language].alert);
+  return;
+ }
+
+ savedName=name;
+
+ document.getElementById("entry").style.display="none";
+ document.getElementById("result").style.display="block";
+
+ updateGreeting();
+
+}
+
+function updateGreeting() {
+
+ const t=translations[language];
+
+ document.getElementById("welcome").textContent=t.dear+savedName+"!";
+ document.getElementById("message").innerHTML=t.message;
+ document.getElementById("happyText").textContent=t.happy;
+ document.getElementById("warmText").textContent=t.warm;
+ document.getElementById("bestText").textContent=t.best;
+
+}
+
+function anotherGreeting() {
+ savedName="";
+ document.getElementById("result").style.display="none";
+ document.getElementById("entry").style.display="block";
+ document.getElementById("visitorName").value="";
+}
+
+function shareWish() {
+
+ const t=translations[language];
+
+ const message=t.dear+savedName+"!\n\n"+
+ (language==="or"?
+ "ନୂତନ ବର୍ଷ ୨୦୨୭ ର ହାର୍ଦ୍ଦିକ ଶୁଭେଚ୍ଛା!":
+ "Wishing you a very Happy New Year 2027!")+
+ "\n\n"+t.best+"\nRATNAKARA BEHERA";
+
+ if(navigator.share) {
+  navigator.share({
+   title:"Happy New Year 2027",
+   text:message
+  }).catch(()=>{});
+ } else {
+  window.open(
+   "https://wa.me/?text="+encodeURIComponent(message),
+   "_blank"
+  );
+ }
+
+}
+
+// Fireworks animation
+
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+let particles=[];
+
+function resize() {
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function burst() {
+
+ const x=Math.random()*canvas.width;
+ const y=Math.random()*canvas.height*.55;
+ const colors=["#ffd166","#ff6b6b","#7df9ff","#ffffff"];
+
+ for(let i=0;i<35;i++) {
+
+  const angle=Math.random()*Math.PI*2;
+  const speed=1+Math.random()*3;
+
+  particles.push({
+   x:x,y:y,
+   vx:Math.cos(angle)*speed,
+   vy:Math.sin(angle)*speed,
+   life:55,
+   color:colors[Math.floor(Math.random()*colors.length)]
+  });
+
+ }
+
+}
+
+function animate() {
+
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ particles=particles.filter(p=>p.life>0);
+
+ particles.forEach(p=> {
+
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=.025;
+  p.life--;
+
+  ctx.globalAlpha=p.life/55;
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,2,0,Math.PI*2);
+  ctx.fill();
+
+ });
+
+ ctx.globalAlpha=1;
+ requestAnimationFrame(animate);
+
+}
+
+setInterval(burst,800);
+animate();
+
+</script>
+
+</body>
+</html>
